@@ -2,7 +2,7 @@
 
 Track web page visits.
 
-Environment variable JAVA_HOME must point to Java 21 folder when VSCode starts, to avoid errors.
+Environment variable JAVA_HOME must point to Java 25 folder when VSCode starts, to avoid errors.
 
 # Spring Framework Notes
 
