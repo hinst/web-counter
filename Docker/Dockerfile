@@ -4,9 +4,9 @@
 FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-25-noble AS build
 WORKDIR /build
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 mvn -B --no-transfer-progress dependency:go-offline
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 mvn -B package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B --no-transfer-progress package
 
 # Stage 2: runtime image (linux/arm64 for the Orange Pi)
 FROM eclipse-temurin:25.0.3_9-jdk-noble
