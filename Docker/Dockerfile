@@ -7,4 +7,4 @@ COPY target/web-counter-0.0.1-SNAPSHOT.jar app.jar
 RUN chown -R 1000:1000 /app
 USER 1000:1000
 EXPOSE 8080
-ENTRYPOINT ["java", "-Xmx100m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx100m", "-XX:+UseCompactObjectHeaders", "-XX:+UseSerialGC", "-jar", "app.jar"]
