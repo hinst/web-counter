@@ -1,6 +1,5 @@
 //@ts-check
-// Build the web-counter Docker image (the jar is built inside Docker via
-// Maven) and push it to the local registry on the Orange Pi.
+// Build the Rust service for the Orange Pi and push it to its local registry.
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
