@@ -2,7 +2,7 @@ use std::{env, sync::Arc, time::Duration};
 
 use axum::{
     Json, Router,
-    extract::{Query, State},
+    extract::{Query, State, rejection::JsonRejection},
     http::{StatusCode, header},
     response::{Html, IntoResponse},
     routing::{get, post},
@@ -51,10 +51,7 @@ impl Counter {
         })
     }
 
-    fn product(&self, indexes: &[usize]) -> Option<i64> {
-        if indexes.len() != STEPS {
-            return None;
-        }
+    fn product(&self, indexes: &[usize; STEPS]) -> Option<i64> {
         indexes
             .iter()
             .try_fold(1, |acc, &i| Some(acc * self.primes.get(i)? % PRODUCT_LIMIT))
@@ -114,17 +111,16 @@ struct Ping {
 async fn ping(
     State(counter): State<Counter>,
     Query(Ping { url, riddle_id }): Query<Ping>,
-    Json(indexes): Json<Vec<i64>>,
+    answer: Result<Json<[usize; STEPS]>, JsonRejection>,
 ) -> Result<&'static str, ApiError> {
+    let incorrect = (StatusCode::BAD_REQUEST, "Riddle answer is incorrect");
+    let Json(indexes) = answer.map_err(|error| match error {
+        JsonRejection::JsonDataError(_) | JsonRejection::JsonSyntaxError(_) => incorrect,
+        _ => (error.status(), "Cannot read JSON body"),
+    })?;
     if url.trim().is_empty() {
         return Err((StatusCode::BAD_REQUEST, "URL is required"));
     }
-    let incorrect = (StatusCode::BAD_REQUEST, "Riddle answer is incorrect");
-    let indexes = indexes
-        .into_iter()
-        .map(usize::try_from)
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|_| incorrect)?;
     let product = counter.product(&indexes).ok_or(incorrect)?;
     let counted = counter
         .db

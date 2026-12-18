@@ -127,6 +127,17 @@ async fn only_one_concurrent_answer_increments_existing_count() {
 }
 
 #[tokio::test]
+async fn invalid_answer_lengths_and_types_return_bad_request() {
+    let router = app(fixture().await);
+    let long = format!("[{}0]", "0,".repeat(100_000));
+    for answer in ["[0]", &long, "[0,null]", "[0,1.5]", "[0,1,2,null]"] {
+        let response = submit(&router, 1, "example", answer).await;
+        assert_eq!(response.status(), 400);
+        assert_eq!(body(response).await, "Riddle answer is incorrect");
+    }
+}
+
+#[tokio::test]
 async fn expired_riddle_is_rejected_before_cleanup() {
     let counter = fixture().await;
     let product = counter.product(&[0, 1]).unwrap();
